@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { site, whatsappLink } from "@/data/site";
+import { site } from "@/data/site";
+import { WhatsAppLink } from "./whatsapp-link";
 
 export function Footer() {
   return (
@@ -14,9 +15,9 @@ export function Footer() {
         <div className="mt-20 grid border-y border-paper/15 md:grid-cols-3">
           <div className="border-b border-paper/15 py-8 md:border-b-0 md:border-r md:px-8 md:py-10">
             <p className="eyebrow text-paper/65">Order</p>
-            <a href={whatsappLink()} target="_blank" rel="noopener" className="link-draw mt-4 inline-block font-display text-2xl [font-variant-numeric:lining-nums]">
+            <WhatsAppLink placement="footer" className="link-draw mt-4 inline-block font-display text-2xl [font-variant-numeric:lining-nums]">
               {site.whatsapp.display}
-            </a>
+            </WhatsAppLink>
             <p className="mt-2 text-sm text-paper/60">WhatsApp or Instagram DM</p>
           </div>
           <div className="border-b border-paper/15 py-8 md:border-b-0 md:border-r md:px-8 md:py-10">

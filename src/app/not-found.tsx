@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowIcon, WhatsAppIcon } from "@/components/icons";
-import { whatsappLink } from "@/data/site";
+import { WhatsAppLink } from "@/components/whatsapp-link";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -25,10 +25,10 @@ export default function NotFound() {
           See the menu
           <ArrowIcon className="h-4 w-4" />
         </Link>
-        <a href={whatsappLink()} target="_blank" rel="noopener" className="eyebrow group inline-flex items-center gap-3 text-ink">
+        <WhatsAppLink placement="not_found" className="eyebrow group inline-flex items-center gap-3 text-ink">
           <WhatsAppIcon className="h-4 w-4" />
           <span className="link-draw">Ask us on WhatsApp</span>
-        </a>
+        </WhatsAppLink>
       </div>
     </section>
   );

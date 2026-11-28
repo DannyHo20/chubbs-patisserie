@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { AnalyticsProduct } from "@/lib/analytics";
 import { WhatsAppIcon } from "./icons";
+import { WhatsAppLink } from "./whatsapp-link";
 
 /** Mobile order bar that appears once the main order button scrolls away, and tucks away over the footer. */
-export function StickyOrderBar({ name, price, href }: { name: string; price?: string; href: string }) {
+export function StickyOrderBar({ product, price }: { product: AnalyticsProduct; price?: string }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -34,19 +36,18 @@ export function StickyOrderBar({ name, price, href }: { name: string; price?: st
     >
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="truncate font-display text-lg leading-tight">{name}</p>
+          <p className="truncate font-display text-lg leading-tight">{product.name}</p>
           <p className="text-xs text-ink-soft">{price ?? "Price on enquiry"}</p>
         </div>
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener"
+        <WhatsAppLink
+          placement="product_sticky"
+          product={product}
           tabIndex={visible ? 0 : -1}
           className="eyebrow inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-red px-5 text-paper"
         >
           <WhatsAppIcon className="h-4 w-4" />
           Order
-        </a>
+        </WhatsAppLink>
       </div>
     </div>
   );

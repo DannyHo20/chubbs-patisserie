@@ -156,7 +156,3 @@ export const products: Product[] = [
 export function getProduct(slug: string) {
   return products.find((p) => p.slug === slug);
 }
-
-export function orderMessage(p: Product) {
-  return `Hi Chubbs! I’d like to order the ${p.name}.`;
-}

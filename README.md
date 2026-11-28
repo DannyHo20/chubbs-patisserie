@@ -28,25 +28,34 @@ The build typechecks and writes the homepage, seven product pages and static ass
 
 Run `bun run preview` after building to serve the exported site locally through Wrangler.
 
+## Security
+
+Run `bun audit` before releasing. CI checks the locked dependencies, including the tools that build and deploy the site. Update Next.js and `eslint-config-next` together within the supported release line.
+
+Cloudflare Pages reads `public/_headers` from the static export. The content security policy permits inline Next.js bootstrap scripts and inline styles used by the storefront. External scripts are limited to the Cloudflare Web Analytics beacon; outbound analytics connections are limited to Cloudflare and the US PostHog ingestion host. Verify the policy on the built site through Wrangler, then check the headers and analytics again on the deployed hostname.
+
+## PostHog analytics
+
+The production build requires the repository Actions variable `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`. Use the US PostHog project's public token, not a personal API key. Next.js embeds the value at build time, so changing it takes effect on the next production build and deploy. Pull request and local builds omit it by default and do not initialize PostHog.
+
+Build a funnel in PostHog with these events:
+
+1. `menu_viewed` fires when the menu section first enters the viewport on a homepage visit. Scrolling away and back or changing the hash does not count as a new visit.
+2. `product_viewed` fires once per visit to a product page, not on prefetch. It includes `product_slug` and `product_name`.
+3. `whatsapp_clicked` records a click or keyboard activation on an order link, not an order or a sent message. The site sends the event without waiting for the analytics batch or delaying the WhatsApp handoff. Use `placement` to compare links, or filter for `product_slug` on product-specific links. General order links do not include product fields.
+
+The funnel uses an anonymous ID kept in memory. A full reload or a new tab starts a new ID. The site honors Do Not Track and Global Privacy Control and does not send page URLs, referrers, campaign parameters, WhatsApp destinations or messages in event data. Replay, autocapture, automatic pageviews and person profiles are off. Enable **Discard IP data** in the PostHog project settings if IP addresses must not be retained at ingestion.
+
+For local analytics testing, use a fake token and intercept all PostHog requests in the test browser before opening the static preview. Do not send test data to the production project.
+
 ## Cloudflare Pages
 
 Public site: https://chubbs-patisserie.pages.dev
 
-This is a Direct Upload project deployed by GitHub Actions (`.github/workflows/deploy.yml`). Every pull request runs lint and the static build. Every push to `main` also deploys production.
+This Direct Upload project uses the **Build and deploy** workflow (`.github/workflows/deploy.yml`). Keep it disabled between releases. For an approved release, enable it before opening the pull request. If the pull request is already open and the current head has no run, close and reopen it after enabling the workflow. Require a green build on the current head before merging. While enabled, pull requests run the checks without deploying, and a push to `main` builds and deploys production.
+
+Confirm that the merged commit's workflow succeeded. Check the live response headers, product navigation, and PostHog events in the intended project, then disable the workflow and verify its state. If a release is aborted, disable the workflow to stop new triggers, cancel any outstanding runs owned by that release, and confirm they are terminal. If an upload started, verify what Cloudflare published.
 
 The workflow needs a repository secret named `CLOUDFLARE_API_TOKEN`: a Cloudflare account API token with only the *Account · Cloudflare Pages · Edit* permission. Rotate it in Cloudflare and replace the secret if it leaks.
 
-To deploy manually instead, authorize Wrangler from any device without sharing passwords or API tokens:
-
-```sh
-bunx wrangler login --device --browser=false --scopes account:read user:read pages:write
-```
-
-Build and deploy a checked-out production revision:
-
-```sh
-bun run build
-CLOUDFLARE_ACCOUNT_ID=3ec23b7e16a1498b0f0864461d4832ee bunx wrangler pages deploy out --project-name chubbs-patisserie --branch main
-```
-
-`--branch main` publishes production. Use a different branch name for a preview. The account identifier is not a credential and is supplied through the environment because Pages configuration files do not accept `account_id`. Keep credentials and local Wrangler state out of Git.
+Use the GitHub Actions workflow for production releases so the dependency audit, lint, static build, and PostHog configuration checks run before upload. To test a build without deploying, use the local Wrangler preview. Keep credentials and local Wrangler state out of Git.

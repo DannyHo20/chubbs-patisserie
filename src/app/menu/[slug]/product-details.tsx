@@ -3,10 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Reveal } from "@/components/reveal";
 import { ProductCard } from "@/components/product-card";
+import { ProductView } from "@/components/product-view";
 import { StickyOrderBar } from "@/components/sticky-order-bar";
 import { ArrowIcon, WhatsAppIcon } from "@/components/icons";
-import { getProduct, orderMessage, products } from "@/data/products";
-import { site, whatsappLink } from "@/data/site";
+import { WhatsAppLink } from "@/components/whatsapp-link";
+import { getProduct, products } from "@/data/products";
+import { site } from "@/data/site";
 
 export async function ProductDetails({ params }: Pick<PageProps<"/menu/[slug]">, "params">) {
   const product = getProduct((await params).slug);
@@ -20,10 +22,11 @@ export async function ProductDetails({ params }: Pick<PageProps<"/menu/[slug]">,
     { src: product.layersImage, alt: `Cross-section of the ${product.name} with each layer labelled` },
     ...product.gallery.map((src) => ({ src, alt: `${product.name}, close up` })),
   ];
-  const orderHref = whatsappLink(orderMessage(product));
+  const productSummary = { slug: product.slug, name: product.name };
 
   return (
     <>
+      <ProductView key={product.slug} product={productSummary} />
       <div className="mx-auto max-w-[1440px] px-6 pt-8 md:px-12">
         <nav aria-label="Breadcrumb" className="eyebrow text-[0.64rem] text-ink-soft">
           <Link href="/#menu" className="link-draw">
@@ -77,16 +80,15 @@ export async function ProductDetails({ params }: Pick<PageProps<"/menu/[slug]">,
 
             <Reveal delay={0.15}>
               <p className="mt-8 text-[1.05rem] leading-[1.85] text-ink-soft">{product.description}</p>
-              <a
+              <WhatsAppLink
                 id="order-primary"
-                href={orderHref}
-                target="_blank"
-                rel="noopener"
+                placement="product_primary"
+                product={productSummary}
                 className="eyebrow mt-10 flex h-14 w-full items-center justify-center gap-3 rounded-full bg-red text-paper transition-colors duration-300 ease-ui hover:bg-red-deep"
               >
                 <WhatsAppIcon className="h-4 w-4" />
                 Order on WhatsApp
-              </a>
+              </WhatsAppLink>
               <p className="mt-3 text-center text-xs tracking-[0.04em] text-ink-soft">
                 Opens WhatsApp with the {product.name} filled in. We’ll confirm size, price and timing with you.
               </p>
@@ -122,9 +124,9 @@ export async function ProductDetails({ params }: Pick<PageProps<"/menu/[slug]">,
                 </summary>
                 <p className="pb-2 pt-2 leading-relaxed text-ink-soft">
                   Ask us about ingredients, allergens or sizes before ordering on{" "}
-                  <a href={orderHref} target="_blank" rel="noopener" className="link-draw text-ink">
+                  <WhatsAppLink placement="product_allergens" product={productSummary} className="link-draw text-ink">
                     WhatsApp
-                  </a>
+                  </WhatsAppLink>
                   .
                 </p>
               </details>
@@ -156,7 +158,7 @@ export async function ProductDetails({ params }: Pick<PageProps<"/menu/[slug]">,
         </div>
       </section>
 
-      <StickyOrderBar name={product.name} price={product.price} href={orderHref} />
+      <StickyOrderBar product={productSummary} price={product.price} />
     </>
   );
 }

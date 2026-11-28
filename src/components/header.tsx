@@ -4,8 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { site, whatsappLink } from "@/data/site";
+import { site } from "@/data/site";
 import { WhatsAppIcon } from "./icons";
+import { WhatsAppLink } from "./whatsapp-link";
 
 const nav = [
   { href: "/#menu", label: "Menu" },
@@ -154,16 +155,14 @@ export function Header() {
           </Link>
 
           <div className="flex justify-end">
-            <a
-              href={whatsappLink()}
-              target="_blank"
-              rel="noopener"
+            <WhatsAppLink
+              placement="header"
               className="eyebrow group inline-flex h-11 items-center gap-2 rounded-full border border-current/70 px-5 transition-colors duration-300 ease-ui hover:border-red hover:bg-red hover:text-paper"
             >
               <WhatsAppIcon className="h-4 w-4" />
               <span className="hidden sm:inline">Order</span>
               <span className="sr-only sm:hidden">Order on WhatsApp</span>
-            </a>
+            </WhatsAppLink>
           </div>
         </div>
       </header>
