@@ -28,6 +28,20 @@ The build typechecks and writes the homepage, seven product pages and static ass
 
 Run `bun run preview` after building to serve the exported site locally through Wrangler.
 
+## PostHog analytics
+
+The production build reads the repository Actions variable `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`. Use the US PostHog project's public token, not a personal API key. Next.js embeds the value at build time, so adding, changing or clearing it takes effect on the next production build and deploy. Without it, the site does not initialize PostHog. Pull request and local builds omit it by default.
+
+Build a funnel in PostHog with these events:
+
+1. `menu_viewed` fires when the menu section first enters the viewport on a homepage visit. Scrolling away and back or changing the hash does not count as a new visit.
+2. `product_viewed` fires once per visit to a product page, not on prefetch. It includes `product_slug` and `product_name`.
+3. `whatsapp_clicked` records a click or keyboard activation on an order link, not an order or a sent message. The site sends the event without waiting for the analytics batch or delaying the WhatsApp handoff. Use `placement` to compare links, or filter for `product_slug` on product-specific links. General order links do not include product fields.
+
+The funnel uses an anonymous ID kept in memory. A full reload or a new tab starts a new ID. The site honors Do Not Track and Global Privacy Control and does not send page URLs, referrers, campaign parameters, WhatsApp destinations or messages in event data. Replay, autocapture, automatic pageviews and person profiles are off. Enable **Discard IP data** in the PostHog project settings if IP addresses must not be retained at ingestion.
+
+For local analytics testing, use a fake token and intercept all PostHog requests in the test browser before opening the static preview. Do not send test data to the production project.
+
 ## Cloudflare Pages
 
 Public site: https://chubbs-patisserie.pages.dev

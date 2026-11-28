@@ -2,8 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { whatsappLink } from "@/data/site";
 import { WhatsAppIcon } from "./icons";
+import { WhatsAppLink } from "./whatsapp-link";
 
 /**
  * Discreet floating order pill for small screens. It stays out of the way while the hero, the ordering
@@ -33,10 +33,8 @@ export function OrderButton() {
   const shown = visible && !pathname.startsWith("/menu/");
 
   return (
-    <a
-      href={whatsappLink()}
-      target="_blank"
-      rel="noopener"
+    <WhatsAppLink
+      placement="floating_order"
       tabIndex={shown ? 0 : -1}
       aria-hidden={!shown}
       className={`eyebrow fixed bottom-[calc(env(safe-area-inset-bottom)+16px)] right-4 z-30 inline-flex h-11 items-center gap-2 rounded-full bg-red px-5 text-paper transition-[opacity,transform] duration-500 ease-luxe md:hidden ${
@@ -46,6 +44,6 @@ export function OrderButton() {
       <WhatsAppIcon className="h-4 w-4" />
       Order
       <span className="sr-only"> on WhatsApp</span>
-    </a>
+    </WhatsAppLink>
   );
 }

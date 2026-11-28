@@ -25,7 +25,10 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: bun run lint
-      - run: bun run build
+      - name: Build static site
+        env:
+          NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ github.event_name == 'push' && vars.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN || '' }}
+        run: bun run build
       - name: Deploy to Cloudflare Pages
         if: github.event_name == 'push'
         env:

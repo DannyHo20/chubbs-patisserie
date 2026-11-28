@@ -2,10 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ImageReveal, MaskedLines, Reveal } from "@/components/reveal";
 import { MenuGrid } from "@/components/menu-grid";
+import { MenuSection } from "@/components/menu-section";
 import { LayersExplorer } from "@/components/layers-explorer";
 import { ArrowIcon, WhatsAppIcon } from "@/components/icons";
+import { WhatsAppLink } from "@/components/whatsapp-link";
 import { products } from "@/data/products";
-import { site, whatsappLink } from "@/data/site";
+import { site } from "@/data/site";
 
 const steps = [
   { title: "Choose your cake", body: "Browse the menu and look inside each cake, layer by layer." },
@@ -43,15 +45,13 @@ export default function Home() {
                 little pastry lab.
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
-                <a
-                  href={whatsappLink()}
-                  target="_blank"
-                  rel="noopener"
+                <WhatsAppLink
+                  placement="hero"
                   className="eyebrow inline-flex h-12 items-center gap-3 rounded-full bg-paper px-7 text-ink transition-colors duration-200 ease-ui hover:bg-cream"
                 >
                   <WhatsAppIcon className="h-4 w-4" />
                   Order on WhatsApp
-                </a>
+                </WhatsAppLink>
                 <Link href="#menu" className="eyebrow group inline-flex items-center gap-3 text-paper">
                   <span className="link-draw">Explore the cakes</span>
                   <ArrowIcon className="h-4 w-4 transition-transform duration-500 ease-luxe group-hover:translate-x-1" />
@@ -132,7 +132,7 @@ export default function Home() {
       </section>
 
       {/* Menu */}
-      <section id="menu" className="scroll-mt-24 border-t border-line bg-paper">
+      <MenuSection>
         <div className="mx-auto max-w-[1440px] px-6 py-24 md:px-12 md:py-32">
           <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <Reveal>
@@ -149,7 +149,7 @@ export default function Home() {
           </div>
           <MenuGrid />
         </div>
-      </section>
+      </MenuSection>
 
       {/* Marquee */}
       <div className="overflow-hidden border-y border-line bg-cream py-6" aria-hidden>
@@ -264,15 +264,13 @@ export default function Home() {
               <h2 className="mt-4 font-display text-5xl font-light leading-[1.05] tracking-[-0.01em] md:text-6xl">
                 Made to order, <em className="italic">just for you.</em>
               </h2>
-              <a
-                href={whatsappLink()}
-                target="_blank"
-                rel="noopener"
+              <WhatsAppLink
+                placement="how_to_order"
                 className="eyebrow mt-10 inline-flex h-12 items-center gap-3 rounded-full bg-red px-7 text-paper transition-colors duration-300 ease-ui hover:bg-red-deep"
               >
                 <WhatsAppIcon className="h-4 w-4" />
                 Message {site.whatsapp.display}
-              </a>
+              </WhatsAppLink>
             </Reveal>
             <ol className="border-t border-line lg:col-span-7 lg:col-start-6">
               {steps.map((s, i) => (

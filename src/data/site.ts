@@ -17,7 +17,3 @@ export const site = {
   },
   linktree: "https://linktr.ee/chubbspastrylab",
 } as const;
-
-export function whatsappLink(message = "Hi Chubbs! I’d like to place an order.") {
-  return `https://wa.me/${site.whatsapp.number}?text=${encodeURIComponent(message)}`;
-}
