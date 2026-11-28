@@ -52,7 +52,7 @@ For local analytics testing, use a fake token and intercept all PostHog requests
 
 Public site: https://chubbs-patisserie.pages.dev
 
-This Direct Upload project uses the **Build and deploy** workflow (`.github/workflows/deploy.yml`). Keep it disabled between releases. For an approved release, enable it, require a green build on the pull request's current head, and merge. While enabled, pull requests run the checks without deploying, and a push to `main` builds and deploys production.
+This Direct Upload project uses the **Build and deploy** workflow (`.github/workflows/deploy.yml`). Keep it disabled between releases. For an approved release, enable it before opening the pull request. If the pull request is already open and the current head has no run, close and reopen it after enabling the workflow. Require a green build on the current head before merging. While enabled, pull requests run the checks without deploying, and a push to `main` builds and deploys production.
 
 Confirm that the merged commit's workflow succeeded. Check the live response headers, product navigation, and PostHog events in the intended project, then disable the workflow and verify its state. If a release is aborted, disable the workflow to stop new triggers, cancel any outstanding runs owned by that release, and confirm they are terminal. If an upload started, verify what Cloudflare published.
 
