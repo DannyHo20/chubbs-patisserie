@@ -10,12 +10,14 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  queue: max
 
 jobs:
-  site:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      artifact-id: ${{ steps.export.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,15 +37,61 @@ jobs:
             exit 1
           fi
           bun run build
+      - name: Save production export
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: export
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: production-export-${{ github.run_attempt }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    environment:
+      name: production
+      url: https://chubbs-patisserie.pages.dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - name: Verify production export ID
+        env:
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact-id }}
+        run: |
+          if [[ ! "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::The production build did not provide a valid export ID."
+            exit 1
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: out
       - name: Deploy to Cloudflare Pages
-        if: github.event_name == 'push'
         env:
           CLOUDFLARE_ACCOUNT_ID: 3ec23b7e16a1498b0f0864461d4832ee
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_DEPLOY_TOKEN }}
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
-        run: >-
-          bun run wrangler pages deploy out
-          --project-name chubbs-patisserie
-          --branch main
-          --commit-hash "$GITHUB_SHA"
-          --commit-message "$COMMIT_MESSAGE"
+        run: |
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "::error::Set CLOUDFLARE_PAGES_DEPLOY_TOKEN in the production environment."
+            exit 1
+          fi
+          main_ref="$(git ls-remote --exit-code origin refs/heads/main)"
+          if [[ "${main_ref%%$'\t'*}" != "$GITHUB_SHA" ]]; then
+            echo "::error::This run no longer targets the current main commit."
+            exit 1
+          fi
+          bun run wrangler pages deploy out \
+            --project-name chubbs-patisserie \
+            --branch main \
+            --commit-hash "$GITHUB_SHA" \
+            --commit-message "$COMMIT_MESSAGE"
