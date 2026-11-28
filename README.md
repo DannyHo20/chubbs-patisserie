@@ -56,6 +56,8 @@ This Direct Upload project uses the **Build and deploy** workflow (`.github/work
 
 Confirm that the merged commit's workflow succeeded. Check the live response headers, product navigation, and PostHog events in the intended project, then disable the workflow and verify its state. If a release is aborted, disable the workflow to stop new triggers, cancel any outstanding runs owned by that release, and confirm they are terminal. If an upload started, verify what Cloudflare published.
 
-The workflow needs a repository secret named `CLOUDFLARE_API_TOKEN`: a Cloudflare account API token with only the *Account · Cloudflare Pages · Edit* permission. Rotate it in Cloudflare and replace the secret if it leaks.
+The deploy job uses the GitHub `production` environment, restricted to the `main` branch. Set the environment secret `CLOUDFLARE_PAGES_DEPLOY_TOKEN` to a Cloudflare API token scoped to the account hosting this site, with only *Account · Cloudflare Pages · Edit*. Do not store a copy as a repository secret. If it leaks, revoke it in Cloudflare and replace the environment secret.
+
+When cutting over from the repository secret, leave the workflow disabled until any earlier deployment runs are terminal, the environment secret is in place, and the old repository secret is removed. If using a newly issued token, retire the old Cloudflare token after confirming it is not shared with another workflow. A deploy retry requires the existing build artifact. If it has expired, rerun the full workflow only for the current `main` commit.
 
 Use the GitHub Actions workflow for production releases so the dependency audit, lint, static build, and PostHog configuration checks run before upload. To test a build without deploying, use the local Wrangler preview. Keep credentials and local Wrangler state out of Git.
