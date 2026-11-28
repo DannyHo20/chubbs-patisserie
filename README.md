@@ -28,9 +28,15 @@ The build typechecks and writes the homepage, seven product pages and static ass
 
 Run `bun run preview` after building to serve the exported site locally through Wrangler.
 
+## Security
+
+Run `bun audit` before releasing. CI checks the locked dependencies, including the tools that build and deploy the site. Update Next.js and `eslint-config-next` together within the supported release line.
+
+Cloudflare Pages reads `public/_headers` from the static export. The content security policy permits inline Next.js bootstrap scripts and inline styles used by the storefront. External scripts are limited to the Cloudflare Web Analytics beacon; outbound analytics connections are limited to Cloudflare and the US PostHog ingestion host. Verify the policy on the built site through Wrangler, then check the headers and analytics again on the deployed hostname.
+
 ## PostHog analytics
 
-The production build reads the repository Actions variable `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`. Use the US PostHog project's public token, not a personal API key. Next.js embeds the value at build time, so adding, changing or clearing it takes effect on the next production build and deploy. Without it, the site does not initialize PostHog. Pull request and local builds omit it by default.
+The production build requires the repository Actions variable `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`. Use the US PostHog project's public token, not a personal API key. Next.js embeds the value at build time, so changing it takes effect on the next production build and deploy. Pull request and local builds omit it by default and do not initialize PostHog.
 
 Build a funnel in PostHog with these events:
 
@@ -50,17 +56,4 @@ This is a Direct Upload project deployed by GitHub Actions (`.github/workflows/d
 
 The workflow needs a repository secret named `CLOUDFLARE_API_TOKEN`: a Cloudflare account API token with only the *Account · Cloudflare Pages · Edit* permission. Rotate it in Cloudflare and replace the secret if it leaks.
 
-To deploy manually instead, authorize Wrangler from any device without sharing passwords or API tokens:
-
-```sh
-bunx wrangler login --device --browser=false --scopes account:read user:read pages:write
-```
-
-Build and deploy a checked-out production revision:
-
-```sh
-bun run build
-CLOUDFLARE_ACCOUNT_ID=3ec23b7e16a1498b0f0864461d4832ee bunx wrangler pages deploy out --project-name chubbs-patisserie --branch main
-```
-
-`--branch main` publishes production. Use a different branch name for a preview. The account identifier is not a credential and is supplied through the environment because Pages configuration files do not accept `account_id`. Keep credentials and local Wrangler state out of Git.
+Use the GitHub Actions workflow for production releases so the dependency audit, lint, static build, and PostHog configuration checks run before upload. To test a build without deploying, use the local Wrangler preview. Keep credentials and local Wrangler state out of Git.
