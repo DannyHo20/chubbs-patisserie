@@ -3,7 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import posthog from "posthog-js";
 import { products, type Category } from "@/data/products";
+import { posthogLogs } from "@/lib/posthog-logs";
 import { ProductCard } from "./product-card";
 import { Reveal } from "./reveal";
 
@@ -27,7 +29,15 @@ export function MenuGrid() {
               key={f.value}
               type="button"
               aria-pressed={active}
-              onClick={() => setFilter(f.value)}
+              onClick={() => {
+                if (filter === f.value) return;
+                setFilter(f.value);
+                posthog.capture("product_filter_selected", { category: f.value });
+                posthogLogs.info("menu filter selected", {
+                  event: "menu_filter_selected",
+                  category: f.value,
+                });
+              }}
               className={`eyebrow relative -mb-px h-12 transition-colors duration-300 ${active ? "text-ink" : "text-ink-soft hover:text-ink"}`}
             >
               {f.label}

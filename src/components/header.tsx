@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import posthog from "posthog-js";
 import { site, whatsappLink } from "@/data/site";
 import { WhatsAppIcon } from "./icons";
 
@@ -158,6 +159,7 @@ export function Header() {
               href={whatsappLink()}
               target="_blank"
               rel="noopener"
+              onClick={() => posthog.capture("whatsapp_order_opened", { source: "header" })}
               className="eyebrow group inline-flex h-11 items-center gap-2 rounded-full border border-current/70 px-5 transition-colors duration-300 ease-ui hover:border-red hover:bg-red hover:text-paper"
             >
               <WhatsAppIcon className="h-4 w-4" />

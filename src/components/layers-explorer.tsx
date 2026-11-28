@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import posthog from "posthog-js";
 import { products } from "@/data/products";
+import { posthogLogs } from "@/lib/posthog-logs";
 import { ArrowIcon } from "./icons";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -48,8 +50,18 @@ export function LayersExplorer() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => {
+                  if (active) return;
                   setSlug(p.slug);
                   setChosen(true);
+                  posthog.capture("product_layer_explored", {
+                    product_slug: p.slug,
+                    product_category: p.category,
+                  });
+                  posthogLogs.info("product layer explored", {
+                    event: "product_layer_explored",
+                    product_slug: p.slug,
+                    product_category: p.category,
+                  });
                 }}
                 className={`min-h-11 rounded-full border px-4 text-sm transition-colors duration-300 ease-ui ${
                   active ? "border-ink bg-ink text-paper" : "border-line text-ink hover:border-ink"

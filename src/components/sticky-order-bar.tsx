@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import posthog from "posthog-js";
 import { WhatsAppIcon } from "./icons";
 
 /** Mobile order bar that appears once the main order button scrolls away, and tucks away over the footer. */
@@ -41,6 +42,13 @@ export function StickyOrderBar({ name, price, href }: { name: string; price?: st
           href={href}
           target="_blank"
           rel="noopener"
+          onClick={() =>
+            posthog.capture("product_whatsapp_order_opened", {
+              product_name: name,
+              product_price_available: Boolean(price),
+              source: "sticky_order_bar",
+            })
+          }
           tabIndex={visible ? 0 : -1}
           className="eyebrow inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-red px-5 text-paper"
         >

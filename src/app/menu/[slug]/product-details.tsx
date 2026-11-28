@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { Reveal } from "@/components/reveal";
 import { ProductCard } from "@/components/product-card";
 import { StickyOrderBar } from "@/components/sticky-order-bar";
-import { ArrowIcon, WhatsAppIcon } from "@/components/icons";
+import { ProductOrderButton } from "@/components/product-order-button";
+import { ArrowIcon } from "@/components/icons";
 import { getProduct, orderMessage, products } from "@/data/products";
 import { site, whatsappLink } from "@/data/site";
 
@@ -77,16 +78,12 @@ export async function ProductDetails({ params }: Pick<PageProps<"/menu/[slug]">,
 
             <Reveal delay={0.15}>
               <p className="mt-8 text-[1.05rem] leading-[1.85] text-ink-soft">{product.description}</p>
-              <a
-                id="order-primary"
+              <ProductOrderButton
                 href={orderHref}
-                target="_blank"
-                rel="noopener"
-                className="eyebrow mt-10 flex h-14 w-full items-center justify-center gap-3 rounded-full bg-red text-paper transition-colors duration-300 ease-ui hover:bg-red-deep"
-              >
-                <WhatsAppIcon className="h-4 w-4" />
-                Order on WhatsApp
-              </a>
+                productName={product.name}
+                productPrice={product.price}
+                productSlug={product.slug}
+              />
               <p className="mt-3 text-center text-xs tracking-[0.04em] text-ink-soft">
                 Opens WhatsApp with the {product.name} filled in. We’ll confirm size, price and timing with you.
               </p>
