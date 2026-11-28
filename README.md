@@ -52,7 +52,9 @@ For local analytics testing, use a fake token and intercept all PostHog requests
 
 Public site: https://chubbs-patisserie.pages.dev
 
-This is a Direct Upload project deployed by GitHub Actions (`.github/workflows/deploy.yml`). Every pull request runs lint and the static build. Every push to `main` also deploys production.
+This Direct Upload project uses the **Build and deploy** workflow (`.github/workflows/deploy.yml`). Keep it disabled between releases. For an approved release, enable it, require a green build on the pull request's current head, and merge. While enabled, pull requests run the checks without deploying, and a push to `main` builds and deploys production.
+
+Confirm that the merged commit's workflow succeeded. Check the live response headers, product navigation, and PostHog events in the intended project, then disable the workflow and verify its state. If a release is aborted, disable the workflow to stop new triggers, cancel any outstanding runs owned by that release, and confirm they are terminal. If an upload started, verify what Cloudflare published.
 
 The workflow needs a repository secret named `CLOUDFLARE_API_TOKEN`: a Cloudflare account API token with only the *Account · Cloudflare Pages · Edit* permission. Rotate it in Cloudflare and replace the secret if it leaks.
 
